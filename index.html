@@ -671,20 +671,25 @@
     const wrap=document.querySelector('.hero .wrap').getBoundingClientRect();
     const S={w,h,x:mobile?(innerWidth-w)/2:wrap.right-28-w-40,y:(vh-h)/2+30};
     const cSlot=fit(slotC.getBoundingClientRect());
-    const k1=Math.max(1,iTop-vh*.55), k2=Math.max(k1,iTop-vh*.35), k3=iTop+iH*.25;
+    let k0=0, k1=Math.max(1,iTop-vh*.55), k2=Math.max(k1,iTop-vh*.35), k3=iTop+iH*.25;
+    if(mobile){ // celular: o cartão do mapa fica abaixo da dobra; o mapa só começa a descer depois que ele aparece inteiro
+      const cb=document.querySelector('.hero-card').getBoundingClientRect().bottom+sy;
+      k0=Math.max(0,cb-vh*.98)+vh*.18; k1=Math.max(k1,k0+vh*.5); k2=Math.max(k2,k1); k3=Math.max(k3,k2+vh*.3);
+    }
     const k4=Math.max(k3+1,cTop-vh*.85), k5=Math.max(k4+1,slotTop+(slotC.offsetHeight-cSlot.h)/2-S.y);
     // continuação: do slot dos Objetivos o mapa segue descendo até os Conselhos
     const cons=document.getElementById('conselhos'), conTop=cons.getBoundingClientRect().top+sy;
     const k6=k5+vh*.2, k7=k6+vh*.55;
     const k9=Math.max(k7+2,conTop-vh*.15), k8=Math.max(k7+1,k9-vh*.75);
     const wh=Math.min(vh*.72,560), W={h:wh,w:wh*VBW/VBH,x:(innerWidth-wh*VBW/VBH)/2,y:(vh-wh)/2+30};
-    K={k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile};
+    K={k0,k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile}; window.__mapK0=k0; window.__mapK1=k1;
   }
   function frame(){
-    const y=scrollY, {k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile}=K, vh=innerHeight;
+    const y=scrollY, {k0,k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile}=K, vh=innerHeight;
     const H=fit(slotH.getBoundingClientRect()), C=fit(slotC.getBoundingClientRect());
     let R, s;
-    if(y<=k1) R=lerpR(H,S,ease(clamp(y/k1)));
+    if(y<=k0) R=H;
+    else if(y<=k1) R=lerpR(H,S,ease(clamp((y-k0)/(k1-k0))));
     else if(y<k4) R=S;
     else if(y<k5) R=lerpR(S,C,ease((y-k4)/(k5-k4)));
     else if(y<k6) R=C;
@@ -716,7 +721,7 @@
       pieces[i].style.opacity=String(1-.25*p);
     }
     const o=String(clamp(1-s*4)); outline.style.opacity=o; pin.style.opacity=o;
-    if(tag) tag.style.opacity=String(clamp(1-y/Math.max(1,k1*.6)));
+    if(tag) tag.style.opacity=String(clamp(1-(y-k0)/Math.max(1,(k1-k0)*.6)));
   }
   let ticking=false;
   const onScroll=()=>{ if(!ticking){ ticking=true; requestAnimationFrame(()=>{ticking=false;frame();}); } };
@@ -847,8 +852,13 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
     if(secTop>vh*.95){
       // fase 1: abertura — órbita em volta do mapa, some conforme desce
       const H=fitR(slotHero.getBoundingClientRect()), cx=H.x+H.w/2, cy=H.y+H.h/2;
-      const f=clamp(y/(k1*.75));
-      const rx=(H.w/2+(mobile?40:95))*(1+.7*f), ry=(H.h/2+(mobile?0:12))*(1+.35*f);
+      const K0=window.__mapK0||0, K1=Math.max(K0+1,window.__mapK1||k1);
+      const f=clamp((y-K0)/((K1-K0)*.75));
+      let rx=(H.w/2+95)*(1+.7*f), ry=(H.h/2+12)*(1+.35*f);
+      if(mobile){ // celular: órbita cabe dentro do cartão do mapa
+        const C=document.querySelector('.hero-card').getBoundingClientRect();
+        rx=(C.width/2-cw/2-10)*(1+.25*f); ry=(C.height/2-ch/2-12)*(1+.15*f);
+      }
       chips.forEach((d,i)=>{
         const a=(-90+i*ANG+f*40)*Math.PI/180;
         const x=cx+Math.cos(a)*rx-cw/2, yy=cy+Math.sin(a)*ry-ch/2;
