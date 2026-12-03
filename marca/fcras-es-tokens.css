@@ -1,0 +1,32 @@
+/* FCRAS-ES · tokens de identidade visual v1.0 */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+:root{
+  /* Símbolo (cores puras da bandeira do ES; usar somente no símbolo) */
+  --fcras-simbolo-azul:#0096E1;
+  --fcras-simbolo-branco:#FFFFFF;
+  --fcras-simbolo-rosa:#F09BBE;
+  /* Interface: azul (60%) */
+  --fcras-azul-500:#5081A0;
+  --fcras-azul-600:#366C88;
+  --fcras-azul-700:#365A6D;
+  --fcras-azul-900:#1B323E;
+  /* Interface: marsala (10%) */
+  --fcras-marsala-500:#B16C73;
+  --fcras-marsala-600:#9C5C6A;
+  --fcras-marsala-700:#7B4A55;
+  /* Interface: cinza (30%, junto com o branco) */
+  --fcras-cinza-300:#CFCFCF;
+  --fcras-cinza-500:#7B7B7A;
+  --fcras-cinza-700:#585857;
+  --fcras-branco:#FFFFFF;
+  /* Texto */
+  --fcras-texto:#1B323E;
+  --fcras-texto-secundario:#366C88;
+  --fcras-texto-suave:#585857;
+  --fcras-fundo-escuro:#1B323E;
+  /* Tipografia */
+  --fcras-fonte:'Open Sans',Arial,Helvetica,sans-serif;
+  --fcras-peso-sigla:800;
+  --fcras-peso-titulo:700;
+  --fcras-peso-texto:400;
+}

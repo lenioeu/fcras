@@ -1,0 +1,150 @@
+{
+  "name": "FCRAS-ES",
+  "fullName": "Fórum dos Conselhos Regionais da Área da Saúde do Espírito Santo",
+  "version": "1.0",
+  "date": "2026-12",
+  "color": {
+    "symbol": {
+      "blue": {
+        "hex": "#0096E1",
+        "rgb": [
+          0,
+          150,
+          225
+        ],
+        "cmyk": [
+          100,
+          33,
+          0,
+          12
+        ],
+        "use": "Símbolo: metade norte do estado e arco superior"
+      },
+      "white": {
+        "hex": "#FFFFFF",
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "cmyk": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "use": "Símbolo: cruz vazada"
+      },
+      "pink": {
+        "hex": "#F09BBE",
+        "rgb": [
+          240,
+          155,
+          190
+        ],
+        "cmyk": [
+          0,
+          35,
+          21,
+          6
+        ],
+        "use": "Símbolo: metade sul do estado e arco inferior"
+      }
+    },
+    "interface": {
+      "blue": {
+        "500": "#5081A0",
+        "600": "#366C88",
+        "700": "#365A6D",
+        "900": "#1B323E"
+      },
+      "marsala": {
+        "500": "#B16C73",
+        "600": "#9C5C6A",
+        "700": "#7B4A55"
+      },
+      "gray": {
+        "300": "#CFCFCF",
+        "500": "#7B7B7A",
+        "700": "#585857"
+      },
+      "white": "#FFFFFF"
+    },
+    "proportion": {
+      "blue": "60%",
+      "whiteGray": "30%",
+      "marsalaPink": "10%"
+    },
+    "text": {
+      "primary": "#1B323E",
+      "secondary": "#366C88",
+      "muted": "#585857",
+      "onDark": "#FFFFFF",
+      "onDarkMuted": "#CFCFCF"
+    },
+    "darkBackground": "#1B323E"
+  },
+  "typography": {
+    "family": "Open Sans",
+    "source": "https://fonts.google.com/specimen/Open+Sans",
+    "fallback": "'Open Sans', Arial, Helvetica, sans-serif",
+    "acronym": {
+      "weight": 800,
+      "letterSpacing": "-0.01em"
+    },
+    "fullName": {
+      "weight": 400
+    },
+    "headings": {
+      "weight": 700
+    },
+    "body": {
+      "weight": 400,
+      "lineHeight": 1.5
+    },
+    "labels": {
+      "weight": 700,
+      "letterSpacing": "0.12em",
+      "transform": "uppercase"
+    }
+  },
+  "logo": {
+    "clearSpace": "X = espessura do arco (7% da altura do símbolo); área livre mínima = 2X em todos os lados",
+    "minSize": {
+      "symbol": {
+        "digital": "16 px",
+        "print": "8 mm"
+      },
+      "horizontal": {
+        "digital": "140 px de largura",
+        "print": "35 mm de largura"
+      },
+      "vertical": {
+        "digital": "90 px de largura",
+        "print": "22 mm de largura"
+      }
+    },
+    "lockupRatios": {
+      "horizontal": {
+        "symbolHeight": "1H",
+        "gap": "0.18H",
+        "acronymSize": "0.40H",
+        "nameSize": "0.125H",
+        "nameLines": 2
+      },
+      "vertical": {
+        "symbolHeight": "1H",
+        "gap": "0.16H",
+        "acronymSize": "0.30H",
+        "nameSize": "0.10H",
+        "nameLines": 3
+      }
+    },
+    "variants": [
+      "colorido (fundo branco ou claro)",
+      "colorido-fundo-escuro (#1B323E)",
+      "mono-escuro (#1B323E)",
+      "mono-branco (negativo)"
+    ]
+  }
+}
