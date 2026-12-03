@@ -194,6 +194,7 @@
   /* ===== Mapa do ES animado na rolagem ===== */
   #esmap{position:fixed;left:0;top:0;width:10px;height:10px;z-index:1;pointer-events:none;will-change:transform;transform-origin:0 0;opacity:0;transition:opacity .4s}
   #esmap.on{opacity:1}
+  #esmap[style*="absolute"]{transition:none}
   #esmap svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 24px 40px rgba(0,0,0,.28))}
   #esmap .pc{fill:url(#flagfill);stroke:rgba(54,90,109,.45);stroke-width:.5;transform-box:fill-box;transform-origin:center}
   .map-slot{position:absolute;inset:56px 70px 56px}
@@ -460,7 +461,7 @@
         <a href="#carta" class="btn btn-ghost">Carta de Princípios</a>
       </div>
     </div>
-    <div class="hero-card reveal" aria-hidden="true">
+    <div class="hero-card" aria-hidden="true">
       <div class="map-slot" id="slotHero"></div>
     </div>
   </div>
@@ -749,8 +750,11 @@
       K.BH=Math.round(innerHeight*.96); K.BW=Math.round(K.BH*VBW/VBH); layer.style.width=K.BW+'px'; layer.style.height=K.BH+'px';
       SV(layer,'transform','translate3d(-99999px,0,0) scale(1)'); requestAnimationFrame(()=>requestAnimationFrame(frame)); return;
     }
-    SV(layer,'transform',`translate3d(${R.x.toFixed(1)}px,${R.y.toFixed(1)}px,0) scale(${(R.h/K.BH).toFixed(4)})`);   // só transform: compõe na GPU, sem refazer layout
-    const visible=R.y+R.h>-60 && R.y<vh+60;
+    const docked=y<=k0;   // no cartão da abertura: mapa preso à página (position:absolute), rola junto sem atraso
+    SV(layer,'position',docked?'absolute':'fixed');
+    const ox=docked?scrollX:0, oy=docked?y:0;
+    SV(layer,'transform',`translate3d(${(R.x+ox).toFixed(1)}px,${(R.y+oy).toFixed(1)}px,0) scale(${(R.h/K.BH).toFixed(4)})`);   // só transform: compõe na GPU, sem refazer layout
+    const visible=docked||(R.y+R.h>-60 && R.y<vh+60);
     layer.classList.toggle('on',visible);
     const sc=R.h/VBH || 1;
     for(let i=0;i<pieces.length;i++){
@@ -901,9 +905,12 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
         const C=document.querySelector('.hero-card').getBoundingClientRect();
         rx=(C.width/2-cw/2-10)*(1+.25*f); ry=(C.height/2-ch/2-12)*(1+.15*f);
       }
+      const docked=y<=K0;   // órbita parada: logos presas à página, rolam junto sem atraso
+      SV(fl,'position',docked?'absolute':'fixed'); SV(fl,'height',docked?'0px':'');
+      const oy=docked?y:0, ox=docked?scrollX:0;
       chips.forEach((d,i)=>{
         const a=(-90+i*ANG+f*40)*Math.PI/180;
-        const x=cx+Math.cos(a)*rx-cw/2, yy=cy+Math.sin(a)*ry-ch/2;
+        const x=cx+Math.cos(a)*rx-cw/2+ox, yy=cy+Math.sin(a)*ry-ch/2+oy;
         SV(d,'width',cw.toFixed(1)+'px'); SV(d,'height',ch.toFixed(1)+'px');
         SV(d,'transform',`translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0) scale(${(1-.35*f).toFixed(3)})`);
         SV(d,'opacity',(1-f).toFixed(3));
@@ -912,6 +919,7 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
       return;
     }
     // fase 2: apresentação dos Conselhos — logos voltam da órbita do mapa e pousam nos cartões
+    SV(fl,'position','fixed'); SV(fl,'height','');
     const E=es.getBoundingClientRect(), cx=E.left+E.width/2, cy=E.top+E.height/2;
     const rx=Math.min(innerWidth*.42,E.width*.95), ry=Math.min(vh*.36,E.height*.42);
     fl.classList.toggle('idle',P<=0||cards.every(c=>c.classList.contains('landed')));
