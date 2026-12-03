@@ -174,10 +174,10 @@
 
 
   /* ===== Mapa do ES animado na rolagem ===== */
-  #esmap{position:fixed;left:0;top:0;width:10px;height:10px;z-index:1;pointer-events:none;will-change:transform,width,height;opacity:0;transition:opacity .4s}
+  #esmap{position:fixed;left:0;top:0;width:10px;height:10px;z-index:1;pointer-events:none;will-change:transform;transform-origin:0 0;opacity:0;transition:opacity .4s}
   #esmap.on{opacity:1}
   #esmap svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 24px 40px rgba(0,0,0,.28))}
-  #esmap .pc{fill:url(#flagfill);stroke:rgba(54,90,109,.45);stroke-width:.5;transform-box:fill-box;transform-origin:center;will-change:transform,opacity}
+  #esmap .pc{fill:url(#flagfill);stroke:rgba(54,90,109,.45);stroke-width:.5;transform-box:fill-box;transform-origin:center}
   .map-slot{position:absolute;inset:56px 70px 56px}
   .hero .wrap>div:first-child,#institucional .wrap,#carta .wrap,#conselhos .wrap{position:relative;z-index:2}
   .carta-top{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:center;margin-bottom:52px}
@@ -241,7 +241,7 @@
 
   /* logos flutuantes */
   #floatLogos{position:fixed;inset:0;z-index:15;pointer-events:none}
-  .fchip{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity,width,height}
+  .fchip{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
   .fchip .fin{width:100%;height:100%;background:#fff;border-radius:12px;box-shadow:0 14px 30px -14px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:6px 8px;animation:bob 5.5s ease-in-out infinite;font:700 13px var(--head);color:var(--azul3)}
   .fchip img{max-width:100%;max-height:100%;object-fit:contain}
   .fchip.crm img{filter:invert(1) hue-rotate(180deg) saturate(1.4)}
@@ -389,6 +389,17 @@
     .org-row.r1::before{content:"";display:block;width:2px;height:20px;background:var(--azul1);margin:-24px auto 4px}
     .org-pin.pinned .org-row.r1::before{display:none}
   }
+
+  /* Desempenho no celular: sem desfoque de fundo e sem sombra filtrada nas camadas que se movem */
+  @media (max-width:980px){
+    #esmap svg,.hero-card svg{filter:none}
+    .panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(238,243,246,.95)}
+    .mission,.hero-card .tag{backdrop-filter:none;-webkit-backdrop-filter:none}
+    .fchip .fin{box-shadow:0 6px 14px -8px rgba(0,0,0,.45)}
+    .council{will-change:auto}
+  }
+  #floatLogos.idle .fin{animation-play-state:paused}
+  #floatLogos.idle{visibility:hidden}
 </style>
 </head>
 <body>
@@ -613,6 +624,7 @@
     <g id="espin"><circle class="pulse" cx="208.7" cy="349.7" r="7" fill="#fff"/><circle cx="208.7" cy="349.7" r="7" fill="#7B4A55" stroke="#fff" stroke-width="3"/></g>
   </svg>
 </div>
+<script>window.SV=function(el,p,v){var k='__'+p;if(el[k]!==v){el[k]=v;el.style[p]=v;}};</script>
 <script>
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -630,7 +642,7 @@
   const slotH=document.getElementById('slotHero'), slotC=document.getElementById('slotCarta');
   const inst=document.getElementById('institucional'), carta=document.getElementById('carta');
   const pieces=[...layer.querySelectorAll('.pc')];
-  const outline=document.getElementById('esoutline'), pin=document.getElementById('espin'), tag=document.querySelector('.hero-card .tag');
+  const outline=document.getElementById('esoutline'), pin=document.getElementById('espin'), tag=document.querySelector('.hero-card .tag'), PULSE=document.querySelector('#espin .pulse');
   const VBH=515, VBW=324, MCX=150, MCY=245;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){ layer.classList.add('static'); slotH.appendChild(layer); return; }
   // vetores de dispersão (determinísticos)
@@ -682,7 +694,8 @@
     const k6=k5+vh*.2, k7=k6+vh*.55;
     const k9=Math.max(k7+2,conTop-vh*.15), k8=Math.max(k7+1,k9-vh*.75);
     const wh=Math.min(vh*.72,560), W={h:wh,w:wh*VBW/VBH,x:(innerWidth-wh*VBW/VBH)/2,y:(vh-wh)/2+30};
-    K={k0,k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile}; window.__mapK0=k0; window.__mapK1=k1;
+    const keep=K.BH&&K.vw===innerWidth;   // a barra do navegador no celular dispara resize: não refaz a base se a largura não mudou
+    K={BH:keep?K.BH:0,BW:keep?K.BW:0,vw:innerWidth,k0,k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile}; window.__mapK0=k0; window.__mapK1=k1;
   }
   function frame(){
     const y=scrollY, {k0,k1,k2,k3,k4,k5,k6,k7,k8,k9,S,W,mobile}=K, vh=innerHeight;
@@ -704,24 +717,28 @@
     else if(y>=k8&&y<k9) alpha=lerp(.2,.95,ease((y-k8)/(k9-k8)));
     else if(y>=k9) alpha=.95-.8*clamp(councilP()*1.4);
     if(y>=k8){ const rb=consSec.getBoundingClientRect().bottom; alpha*=clamp((rb-innerHeight*.45)/(innerHeight*.35)); }
-    svgEl.style.opacity=String(alpha);
+    SV(svgEl,'opacity',alpha.toFixed(3));
     if(y<k2) s=0; else if(y<k3) s=(y-k2)/(k3-k2); else if(y<k4) s=1; else if(y<k5) s=1-(y-k4)/(k5-k4); else s=0;
     s=clamp(s);
-    layer.style.width=R.w+'px'; layer.style.height=R.h+'px';
-    layer.style.transform=`translate(${R.x}px,${R.y}px)`;
+    if(!K.BH){ // define o tamanho-base e deixa o navegador rasterizar o mapa nele (escala 1) antes de reduzir — mantém o traço nítido
+      K.BH=Math.round(innerHeight*.96); K.BW=Math.round(K.BH*VBW/VBH); layer.style.width=K.BW+'px'; layer.style.height=K.BH+'px';
+      SV(layer,'transform','translate3d(-99999px,0,0) scale(1)'); requestAnimationFrame(()=>requestAnimationFrame(frame)); return;
+    }
+    SV(layer,'transform',`translate3d(${R.x.toFixed(1)}px,${R.y.toFixed(1)}px,0) scale(${(R.h/K.BH).toFixed(4)})`);   // só transform: compõe na GPU, sem refazer layout
     const visible=R.y+R.h>-60 && R.y<vh+60;
     layer.classList.toggle('on',visible);
     const sc=R.h/VBH || 1;
     for(let i=0;i<pieces.length;i++){
       const m=meta[i], p=ease(clamp((s-m.delay)/(1-.35)));
-      if(p<=0.001){ pieces[i].style.transform=''; pieces[i].style.opacity=''; continue; }
+      if(p<=0.001){ SV(pieces[i],'transform',''); SV(pieces[i],'opacity',''); continue; }
       const px=R.x+(m.cx+12)*sc, py=R.y+(m.cy+12)*sc;            // posição atual da peça na tela
       const gx=(m.tx*innerWidth-px)/sc, gy=(m.ty*vh-py)/sc;          // destino espalhado pela seção
-      pieces[i].style.transform=`translate(${gx*p}px,${gy*p}px) rotate(${m.rot*p}deg) scale(${1+.35*p})`;
-      pieces[i].style.opacity=String(1-.25*p);
+      SV(pieces[i],'transform',`translate(${(gx*p).toFixed(1)}px,${(gy*p).toFixed(1)}px) rotate(${(m.rot*p).toFixed(1)}deg) scale(${(1+.35*p).toFixed(3)})`);
+      SV(pieces[i],'opacity',(1-.25*p).toFixed(3));
     }
-    const o=String(clamp(1-s*4)); outline.style.opacity=o; pin.style.opacity=o;
-    if(tag) tag.style.opacity=String(clamp(1-(y-k0)/Math.max(1,(k1-k0)*.6)));
+    const o=clamp(1-s*4).toFixed(3); SV(outline,'opacity',o); SV(pin,'opacity',o);
+    SV(PULSE,'animationPlayState',(!mobile&&y<k1&&visible)?'running':'paused');   // o pulso repinta o mapa inteiro: só roda na abertura, no desktop
+    if(tag) SV(tag,'opacity',clamp(1-(y-k0)/Math.max(1,(k1-k0)*.6)).toFixed(3));
   }
   let ticking=false;
   const onScroll=()=>{ if(!ticking){ ticking=true; requestAnimationFrame(()=>{ticking=false;frame();}); } };
@@ -800,7 +817,7 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>1-Math.pow(1-t,3);
   let base=[];
   function layout(){ // posição de cada cartão em relação ao centro do grid (sem transformações)
-    cards.forEach(c=>c.style.transform='');
+    cards.forEach(c=>{c.__transform=undefined; c.style.transform='';});
     const g=grid.getBoundingClientRect(), cx=g.left+g.width/2, cy=g.top+g.height/2;
     base=cards.map((c,i)=>{const b=c.getBoundingClientRect(); return {dx:cx-(b.left+b.width/2), dy:cy-(b.top+b.height/2), rot:(i%2?1:-1)*(18+(i%8)*6)};});
   }
@@ -808,13 +825,13 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
   function apply(p){
     P=p;
     // p: 0 = cartões recolhidos no mapa · 1 = cartões no lugar
-    es.style.opacity=String(.9-.78*clamp(p*1.4));
-    es.style.transform=`translate(-50%,-50%) scale(${.55+.65*clamp(p*1.2)})`;
+    SV(es,'opacity',(.9-.78*clamp(p*1.4)).toFixed(3));
+    SV(es,'transform',`translate(-50%,-50%) scale(${(.55+.65*clamp(p*1.2)).toFixed(4)})`);
     cards.forEach((c,i)=>{
       const st=i*STEP, t=ease(clamp((p-st)/.42));
       T[i]=t; const b=base[i]; if(!b) return;
-      c.style.transform=`translate(${b.dx*(1-t)}px,${b.dy*(1-t)}px) rotate(${b.rot*(1-t)}deg) scale(${.25+.75*t})`;
-      c.style.opacity=String(clamp(t*1.6));
+      SV(c,'transform',t>=1?'none':`translate(${(b.dx*(1-t)).toFixed(1)}px,${(b.dy*(1-t)).toFixed(1)}px) rotate(${(b.rot*(1-t)).toFixed(1)}deg) scale(${(.25+.75*t).toFixed(3)})`);
+      SV(c,'opacity',clamp(t*1.6).toFixed(3));
     });
   }
   const desktop=matchMedia('(min-width:981px)');
@@ -862,26 +879,29 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
       chips.forEach((d,i)=>{
         const a=(-90+i*ANG+f*40)*Math.PI/180;
         const x=cx+Math.cos(a)*rx-cw/2, yy=cy+Math.sin(a)*ry-ch/2;
-        d.style.width=cw+'px'; d.style.height=ch+'px';
-        d.style.transform=`translate(${x}px,${yy}px) scale(${1-.35*f})`;
-        d.style.opacity=String(1-f);
+        SV(d,'width',cw.toFixed(1)+'px'); SV(d,'height',ch.toFixed(1)+'px');
+        SV(d,'transform',`translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0) scale(${(1-.35*f).toFixed(3)})`);
+        SV(d,'opacity',(1-f).toFixed(3));
       });
+      fl.classList.toggle('idle',f>=1);
       return;
     }
     // fase 2: apresentação dos Conselhos — logos voltam da órbita do mapa e pousam nos cartões
     const E=es.getBoundingClientRect(), cx=E.left+E.width/2, cy=E.top+E.height/2;
     const rx=Math.min(innerWidth*.42,E.width*.95), ry=Math.min(vh*.36,E.height*.42);
+    fl.classList.toggle('idle',P<=0||cards.every(c=>c.classList.contains('landed')));
+    const LR=cards.map(c=>c.querySelector('.logo').getBoundingClientRect());   // leituras primeiro, escritas depois
     chips.forEach((d,i)=>{
-      const st=i*STEP, t=T[i]||0, L=cards[i].querySelector('.logo').getBoundingClientRect();
+      const st=i*STEP, t=T[i]||0, L=LR[i];
       const a=(-90+i*ANG)*Math.PI/180;
       const ox=cx+Math.cos(a)*rx-cw/2, oy=cy+Math.sin(a)*ry-ch/2;
       const w=lerp(cw,L.width,t), h=lerp(ch,L.height,t);
       const x=lerp(ox,L.left,t), yy=lerp(oy,L.top,t);
       const landed=t>=.999;
       cards[i].classList.toggle('landed',landed);
-      d.style.width=w+'px'; d.style.height=h+'px';
-      d.style.transform=`translate(${x}px,${yy}px)`;
-      d.style.opacity=landed?'0':String(clamp((P-st+.14)/.14));
+      SV(d,'width',w.toFixed(1)+'px'); SV(d,'height',h.toFixed(1)+'px');
+      SV(d,'transform',`translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0)`);
+      SV(d,'opacity',landed?'0':clamp((P-st+.14)/.14).toFixed(3));
     });
   }
   function frame(){ if(reduce){apply(1);chipsFrame();return;} apply(progress()); chipsFrame(); }
@@ -921,7 +941,7 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
     d.forEach(o=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',o.d); svg.append(p); const L=p.getTotalLength(); p.style.strokeDasharray=L; p.style.strokeDashoffset=L; paths.push({p,L,lvl:o.lvl});});
   }
   function layout(){
-    cv.style.transform='';
+    cv.__transform=undefined; cv.style.transform='';
     drawLines();
     const pinned=!reduce; sec.classList.toggle('pinned',pinned); drawLines();
     if(!pinned){ nodes.forEach(n=>{n.style.opacity='';}); paths.forEach(o=>o.p.style.strokeDashoffset=0); geo=null; return; }
@@ -935,6 +955,7 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
     frame();
   }
   function prog(){ const r=sec.getBoundingClientRect(), vh=innerHeight; return clamp((-r.top+vh*.05)/(sec.offsetHeight-vh*.95)); }
+  const HINT=document.querySelector('.org-hint');
   function frame(){
     if(!geo) return;
     const p=prog(), z=ease(clamp(p/.7));                              // 0–70%: zoom out · 70–100%: pausa no organograma completo
@@ -942,12 +963,12 @@ CONSELHOS.sort((a,b)=>a.sigla.localeCompare(b.sigla,'pt-BR',{sensitivity:'base'}
     const k=(start/s-1)/(start/fit-1||1);                                // 0→1 acompanhando a escala, para o foco não "escorregar"
     const fx=lerp(F.x,cw/2,k), fy=lerp(F.y,ch/2,k);                  // ponto da tela que fica no centro
     const tx=(V.width/2)-cv.offsetLeft-fx*s, ty=(V.height/2)-fy*s;
-    cv.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+    SV(cv,'transform',`translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`);
     // linhas se desenham e os demais níveis aparecem conforme o zoom abre
     const T0=[.18,.42,.62];                                             // quando cada nível começa a surgir
-    paths.forEach(o=>{const t=clamp((z-T0[o.lvl]+.06)/.22); o.p.style.strokeDashoffset=o.L*(1-t);});
-    nodes.forEach(n=>{const l=+n.dataset.lvl; n.style.opacity=String(clamp((z-T0[l]-.04)/.2));});
-    document.querySelector('.org-hint').style.opacity=String(clamp((z-.8)/.2));
+    paths.forEach(o=>{const t=clamp((z-T0[o.lvl]+.06)/.22); SV(o.p,'strokeDashoffset',(o.L*(1-t)).toFixed(1));});
+    nodes.forEach(n=>{const l=+n.dataset.lvl; SV(n,'opacity',clamp((z-T0[l]-.04)/.2).toFixed(3));});
+    SV(HINT,'opacity',clamp((z-.8)/.2).toFixed(3));
   }
   let tk=false;
   addEventListener('scroll',()=>{ if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;frame();});} },{passive:true});
